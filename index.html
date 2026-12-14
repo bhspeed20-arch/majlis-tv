@@ -105,7 +105,11 @@
   /* وضع الخمول: كل شيء يختفي وتظهر الصورة كاملة */
   .prayers,.next,.chips,.bottom,.wx{transition:opacity .9s ease}
   .left,.bottom,.wx{transition:opacity 1.2s ease}
-  .tv.idle .left,.tv.idle .bottom,.tv.idle .topr{opacity:0;pointer-events:none}
+  .tv.idle .bottom,.tv.idle .topr{opacity:0;pointer-events:none}
+  /* في الخمول يبقى الوقت الكبير فقط فوق الخلفية */
+  .left>*,.dates{transition:opacity 1.2s ease}
+  .tv.idle .left>*:not(.clk){opacity:0;pointer-events:none}
+  .tv.idle .dates{opacity:0}
   .tv.idle::before{background:rgba(0,0,0,0)}
   .tv::before{transition:background .9s ease}
   .toast{position:absolute;top:3.4cqw;left:70%;transform:translate(-50%,-2cqw);opacity:0;z-index:15;padding:.8cqw 2cqw;border-radius:5cqw;background:rgba(12,8,6,.78);border:1px solid var(--gold);color:var(--gold);font-size:1.75cqw;backdrop-filter:blur(10px);transition:all .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
@@ -168,7 +172,7 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
   <div class="wrap">
     <div class="left">
       <div class="majlis">مجلس بيت الشمر<small>قرية الديه</small></div>
-      <div>
+      <div class="clk">
         <div class="clock" id="clock">00:00</div>
         <div class="dates"><b id="hijri" class="fx" title="اضغط OK لتعديل التاريخ الهجري"></b><i class="dot"></i><span id="greg"></span></div>
       </div>
