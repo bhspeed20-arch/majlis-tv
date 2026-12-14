@@ -1,0 +1,25 @@
+{
+ "version": 1797280142,
+ "files": [
+  {
+   "p": "index.html",
+   "h": "4f25735fca9fa25be95f47317cb71df76e4d5a84de6a112386afe2c45dcb371e"
+  },
+  {
+   "p": "tv-assets/occasions.json",
+   "h": "a1a7be0b23a8e057ceda6f55b1759226ad76a5452b2cf4adeee6de8806fe2a77"
+  },
+  {
+   "p": "tv-assets/hadith.json",
+   "h": "02f74d90d9c8dc73996b92e04bc99ff986e397d60514152918b039b81af1749f"
+  },
+  {
+   "p": "tv-assets/schedule.json",
+   "h": "e6da945b7cf8f5f1448f3426e8f4ea169c96d523d63384811ea68d93b0290f60"
+  },
+  {
+   "p": "tv-assets/fixtures.json",
+   "h": "5eb3aa32a8efcf1e383ec2240cbcfa2812af01916975ef47b38880e080bbaa89"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "_note": "أيام الأسبوع: 0=الأحد 1=الاثنين 2=الثلاثاء 3=الأربعاء 4=الخميس 5=الجمعة 6=السبت. كل دعاء يبدأ بعد صلاة معيّنة (after) بمدة بالدقائق (offset). أوقات after: fajr, sunrise, dhuhr, sunset, maghrib, midnight. يمكن استخدام time ثابت بدلها.",
+  "adhan": { "file": "audio/adhan.mp3", "title": "الأذان", "reciter": "عامر الكاظمي" },
+  "items": [
+    { "day": 2, "after": "maghrib", "offset": 40, "file": "audio/tawassul.mp3", "title": "دعاء التوسل", "when": "ليلة الأربعاء", "reciter": "الشيخ شبر معله" },
+    { "day": 4, "after": "maghrib", "offset": 40, "file": "audio/kumayl.mp3", "title": "دعاء كميل", "when": "ليلة الجمعة", "reciter": "علي حمادي" },
+    { "day": 5, "after": "fajr", "offset": 40, "file": "audio/nudba.mp3", "title": "دعاء الندبة", "when": "صباح الجمعة", "reciter": "علي حمادي" },
+    { "day": 5, "after": "sunrise", "offset": 30, "file": "audio/kahf.mp3", "title": "سورة الكهف", "when": "يوم الجمعة", "reciter": "المنشاوي" },
+    { "day": 5, "after": "dhuhr", "offset": 30, "file": "audio/jumua.mp3", "title": "سورة الجمعة", "when": "يوم الجمعة", "reciter": "عامر الكاظمي" }
+  ]
+}
