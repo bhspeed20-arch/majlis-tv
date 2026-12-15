@@ -239,7 +239,8 @@ const BH_MIN=180,TK='tv.time.v1',MIN_OK=Date.UTC(2026,11,1);
 let TS={};try{TS=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
 let CORR=0,CLOCK_BAD=false;
 function timeOk(t){return t>=MIN_OK&&t>=(TS.t||0)-120000}   // الوقت ما يرجع لورا
-// بطلب صاحب التلفزيون: الوقت من ساعة التلفزيون مباشرة، بدون أي تصحيح أو نافذة ضبط               // أفضل تقدير لين ينضبط: آخر وقت معروف
+// الوقت من ساعة التلفزيون مباشرة. لو رجعت لتاريخ المصنع (انقطاع كهرباء بدون نت) نكمّل من آخر وقت صحيح محفوظ + المدة من التشغيل (تقدير، بدون أذان ولا تنبيهات)، ولما تتصحح الساعة من النت نرجع لها تلقائيًا
+(()=>{const raw=Date.now();if(!timeOk(raw)&&TS.t){CLOCK_BAD=true;CORR=TS.t-raw}})();
 function nowMs(){return Date.now()+CORR}                          // الوقت الحقيقي (UTC)
 function bhShift(t){return 0}   // الوقت والتاريخ نفس ساعة التلفزيون بالضبط (منطقته الزمنية من إعداداته)
 function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ قيمه المحلية = ساعة البحرين
@@ -393,7 +394,7 @@ function ensureYears(maxAgeDays=60){
 useToday();                           // بدون نت: من آخر بيانات محفوظة
 // كشف قفزة ساعة التلفزيون (مثلًا بعد انقطاع الكهرباء لما تتصحح من النت): نعيد حساب كل شي فورًا
 let LASTWALL=Date.now();
-setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}if(CLK_OK())saveTime()},5000);
+setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(CLOCK_BAD&&timeOk(n)){CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange();ensureYears(7)}if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}if(CLK_OK())saveTime()},5000);
 ensureYears();setInterval(ensureYears,6*36e5);   // إعادة المحاولة كل 6 ساعات لو فشل الجلب
 // ===== تنبيه عام =====
 let toastT;
