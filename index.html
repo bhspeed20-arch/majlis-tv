@@ -125,6 +125,16 @@
   .tv.idle .dates{opacity:0}
   .tv.idle::before{background:rgba(0,0,0,0)}
   .tv::before{transition:background .9s ease}
+  /* في الخمول: الساعة كبيرة في نص الشاشة وتحتها «بتوقيت بيت الشمر» */
+  .idcap{display:none}
+  .tv.idle .left{transform:none}
+  .tv.idle .clk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:clkIn 1.2s ease both}
+  .tv.idle .clock{font-size:17cqw;text-shadow:0 .3cqw 2.6cqw rgba(0,0,0,.45)}
+  .tv.idle .dates{display:none}
+  .tv.idle .idcap{display:block;font-size:2.6cqw;font-weight:400;color:#fff;margin-top:.8cqw;text-shadow:0 .2cqw 1.4cqw rgba(0,0,0,.6)}
+  .tv:not(.idle) .clk{animation:clkBack .9s ease both}
+  @keyframes clkIn{from{opacity:0}to{opacity:1}}
+  @keyframes clkBack{from{opacity:0}to{opacity:1}}
   .toast{position:absolute;top:3.4cqw;left:70%;transform:translate(-50%,-2cqw);opacity:0;z-index:15;padding:.8cqw 2cqw;border-radius:5cqw;background:rgba(12,8,6,.78);border:1px solid var(--gold);color:var(--gold);font-size:1.75cqw;backdrop-filter:blur(10px);transition:all .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .match{transition:all .5s cubic-bezier(.2,.8,.2,1)}
@@ -190,6 +200,7 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
       <div class="clk">
         <div class="clock fx" id="clock" title="اضغط OK لضبط الساعة">00:00</div>
         <div class="dates"><b id="hijri" class="fx" title="اضغط OK لتعديل التاريخ الهجري"></b><i class="dot"></i><span id="greg"></span></div>
+        <div class="idcap">بتوقيت بيت الشمر</div>
       </div>
       <div class="prayers" id="prayers"></div>
       <div class="next">الصلاة القادمة <span id="pname"></span> بعد <b id="pcount"></b></div>
