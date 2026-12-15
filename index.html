@@ -99,6 +99,7 @@
   /* ضبط الساعة بالريموت */
   .clock.fx.focus{transform:none;background:none;box-shadow:none;color:var(--gold)}
   .clock.unsure{opacity:.45}
+  .clock small{font-size:.28em;margin-inline-start:.25em;font-weight:400}
   .tset{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(5,3,2,.72)}
   .tset.on{display:flex}
   .tset .bx{background:rgba(14,9,7,.96);border:1px solid var(--gold);border-radius:2cqw;padding:2.4cqw 3.6cqw;text-align:center;min-width:46cqw}
@@ -301,9 +302,11 @@ const box=document.getElementById('prayers');
 function toDate(hm,add=0){const [h,m]=hm.split(':').map(Number),d=NOW();d.setHours(h,m,0,0);d.setDate(d.getDate()+add);return d}
 const f=n=>String(n).padStart(2,'0');
 let lastDay='';
+// نظام 12 أو 24 ساعة من إعداد التلفزيون. يحتاج التطبيق يوفّر Android.is24Hour()، ولين ذاك تبقى 24 ساعة
+function is24h(){if(typeof Android!=='undefined'&&typeof Android.is24Hour==='function'){try{return !!JSON.parse(String(Android.is24Hour()))}catch(e){}}return true}
 function tick(){
   const now=NOW(),ck=document.getElementById('clock');
-  ck.textContent=f(now.getHours())+':'+f(now.getMinutes());ck.classList.toggle('unsure',CLOCK_BAD);
+  const H=now.getHours(),h24=is24h();ck.innerHTML=h24?f(H)+':'+f(now.getMinutes()):(H%12||12)+':'+f(now.getMinutes())+'<small>'+(H<12?'ص':'م')+'</small>';ck.classList.toggle('unsure',CLOCK_BAD);
   const dk=dayKey(now);if(lastDay&&dk!==lastDay){lastDay=dk;useToday();nextOcc();showHadith()}lastDay=dk;
   // تعديل يدوي ليطابق التقويم الجعفري في حقيبة المؤمن (أم القرى يسبقه بيوم هالشهر)
   document.getElementById('hijri').textContent=hijriText(new Date(now.getTime()+HOFF*864e5));
