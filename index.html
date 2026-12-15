@@ -332,7 +332,17 @@ const LAT=26.22,LON=50.52;           // قرية الديه تقريبًا
 const CK='tv.prayer.v2';
 const dayKey=d=>f(d.getDate())+'-'+f(d.getMonth()+1)+'-'+d.getFullYear();
 const cut=s=>s.slice(0,5);
-function loadCache(){try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}}
+// أوقات الصلاة تُحسب محليًا بمعادلات فلكية (فجر 18° ومغرب 4°) وتطابق AlAdhan لكل الأيام: تشتغل بدون نت ولأي سنة، والكاش المحدَّث من النت له الأولوية
+function astroDay(k){
+  const [d,m,y]=k.split('-').map(Number),r=Math.PI/180,S=x=>Math.sin(x*r),C=x=>Math.cos(x*r),fa=a=>a-360*Math.floor(a/360),fh=h=>h-24*Math.floor(h/24);
+  let Y=y,M=m;if(M<=2){Y--;M+=12}const A=Math.floor(Y/100),jd=Math.floor(365.25*(Y+4716))+Math.floor(30.6001*(M+1))+d+(2-A+Math.floor(A/4))-1524.5-LON/360;
+  const sp=t=>{const D=jd+t-2451545,g=fa(357.529+.98560028*D),q=fa(280.459+.98564736*D),L=fa(q+1.915*S(g)+.02*S(2*g)),e=23.439-3.6e-7*D;return{dc:Math.asin(S(e)*S(L)),eq:q/15-fh(Math.atan2(C(e)*S(L),C(L))/r/15)}};
+  const mid=t=>fh(12-sp(t).eq),an=(a,t,w)=>{const dc=sp(t).dc,V=Math.acos((-S(a)-Math.sin(dc)*S(LAT))/(Math.cos(dc)*C(LAT)))/r/15;return mid(t)+(w?-V:V)};
+  const hm=h=>{const n=Math.round(fh(h+3-LON/15)*60);return f(Math.floor(n/60)%24)+':'+f(n%60)};
+  return{Fajr:hm(an(18,5/24,1)),Sunrise:hm(an(.833,6/24,1)),Dhuhr:hm(mid(.5)),Sunset:hm(an(.833,.75,0)),Maghrib:hm(an(4,.75,0))};
+}
+function loadCache(){let c={};try{c=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
+  return new Proxy(c,{get:(o,k)=>o[k]||(typeof k==='string'&&/^\d\d-\d\d-\d{4}$/.test(k)?astroDay(k):undefined)})}
 function calcDay(t){
   const a=[t.Fajr,t.Sunrise,t.Dhuhr,t.Sunset,t.Maghrib].map((x,i)=>addMin(cut(x),ADJ[i]));
   const [sh,sm]=a[3].split(':').map(Number),[fh,fm]=a[0].split(':').map(Number);
@@ -375,9 +385,13 @@ function fetchYear(y){
 }
 function ensureYears(maxAgeDays=60){
   let fy={};try{fy=JSON.parse(localStorage.getItem('tv.prayer.fy')||'{}')}catch(e){}
+  if(nowMs()<MIN_OK)return;           // ساعة التلفزيون قديمة (انقطعت الكهرباء): لا نجلب سنة غلط
   const y=NOW().getFullYear();
   [y,y+1].forEach(Y=>{if(!fy[Y]||nowMs()-fy[Y]>maxAgeDays*864e5)fetchYear(Y)})}
 useToday();                           // بدون نت: من آخر بيانات محفوظة
+// كشف قفزة ساعة التلفزيون (مثلًا بعد انقطاع الكهرباء لما تتصحح من النت): نعيد حساب كل شي فورًا
+let LASTWALL=Date.now();
+setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}},5000);
 ensureYears();setInterval(ensureYears,6*36e5);   // إعادة المحاولة كل 6 ساعات لو فشل الجلب
 // ===== تنبيه عام =====
 let toastT;
