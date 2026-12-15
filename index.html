@@ -96,6 +96,19 @@
   /* شعار الافتتاح */
   .intro{position:absolute;inset:0;z-index:20;background:#070504;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;transition:opacity .9s ease .1s}
   .intro.gone{opacity:0;pointer-events:none}
+  /* ضبط الساعة بالريموت */
+  .clock.fx.focus{transform:none;background:none;box-shadow:none;color:var(--gold)}
+  .clock.unsure{opacity:.45}
+  .tset{position:absolute;inset:0;z-index:25;display:none;align-items:center;justify-content:center;background:rgba(5,3,2,.72)}
+  .tset.on{display:flex}
+  .tset .bx{background:rgba(14,9,7,.96);border:1px solid var(--gold);border-radius:2cqw;padding:2.4cqw 3.6cqw;text-align:center;min-width:46cqw}
+  .tset h3{margin:0 0 .6cqw;font-size:2.4cqw;color:var(--gold);font-weight:700}
+  .tset p{margin:0 0 1.8cqw;font-size:1.35cqw;color:var(--mute)}
+  .tset .row{direction:ltr;display:flex;align-items:center;justify-content:center;gap:1cqw;font-size:4.6cqw;font-feature-settings:"tnum"}
+  .tset .row span{padding:.3cqw 1.2cqw;border-radius:1cqw;border:2px solid transparent;color:var(--ink)}
+  .tset .row span.d{font-size:2.3cqw;direction:rtl}
+  .tset .row span.on{border-color:var(--gold);color:var(--gold);background:rgba(230,194,122,.14)}
+  .tset small{display:block;margin-top:1.8cqw;font-size:1.2cqw;color:var(--mute)}
   .intro .il{font-family:"TD";font-weight:700;font-size:5.75cqw;color:var(--gold);opacity:0;transform:scale(.94);letter-spacing:.3cqw;animation:inT 1.4s cubic-bezier(.2,.8,.2,1) .2s forwards}
   .intro i{display:block;height:1px;width:0;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:inL 1.2s ease .6s forwards}
   .intro small{font-size:1.5cqw;color:var(--mute);opacity:0;animation:inS 1s ease 1.2s forwards}
@@ -131,6 +144,7 @@ html.lite .fx{transition:transform .18s ease-out,border-color .18s,background .1
 html.lite .match{transition:none!important}
 html.lite .clock{text-shadow:none}
 html.lite .fx.focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
+html.lite .clock.fx.focus{outline:none}
 html.lite .bgl{transition:opacity 1.2s linear}
 html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
 </style>
@@ -164,6 +178,7 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
   <div class="bgl"></div><div class="bgl"></div>
   <div id="allapps"><h2>كل التطبيقات</h2><div class="grid"></div></div>
   <div class="intro" id="intro"><div class="il">مجلس بيت الشمر</div><i></i><small>قرية الديه</small></div>
+  <div class="tset" id="tset"><div class="bx"><h3>اضبط الساعة</h3><p id="tsmsg">اضبط الوقت والتاريخ بالريموت</p><div class="row"><span class="d" id="tsd"></span><span id="tsh">00</span>:<span id="tsm">00</span></div><small>▲▼ تغيير · ◀▶ تنقّل · OK حفظ · رجوع إلغاء</small></div></div>
   <div class="topr">
     <div class="wf fx" id="gear" data-pkg="com.android.tv.settings" title="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
     <div class="wf fx" id="wf" title="الواي فاي"><svg viewBox="0 0 24 24"><path class="b" d="M2 9a15 15 0 0 1 20 0"/><path class="b" d="M5 12.5a10.5 10.5 0 0 1 14 0"/><path class="b" d="M8.5 16a5.5 5.5 0 0 1 7 0"/><circle class="b" cx="12" cy="19.5" r="1.2" fill="currentColor"/><path class="x" d="M3 3l18 18"/></svg></div>
@@ -173,7 +188,7 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
     <div class="left">
       <div class="majlis">مجلس بيت الشمر<small>قرية الديه</small></div>
       <div class="clk">
-        <div class="clock" id="clock">00:00</div>
+        <div class="clock fx" id="clock" title="اضغط OK لضبط الساعة">00:00</div>
         <div class="dates"><b id="hijri" class="fx" title="اضغط OK لتعديل التاريخ الهجري"></b><i class="dot"></i><span id="greg"></span></div>
       </div>
       <div class="prayers" id="prayers"></div>
@@ -203,6 +218,26 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
 
 <script>
 const tv=document.getElementById('tv');
+// ===== الوقت: توقيت البحرين دائمًا، ويشتغل بدون نت =====
+// الواجهة تاخذ الوقت من ساعة التلفزيون. لو انقطعت الكهرباء وما فيه نت، التلفزيون يرجع لتاريخ قديم،
+// فنكتشف هالشي (الوقت رجع لورا عن آخر وقت محفوظ أو سنة قديمة) ونطلب ضبطه بالريموت مرة وحدة،
+// ونحفظ الفرق (CORR) ونطبّقه على كل شي: الساعة، التاريخ الهجري، المناسبات، أوقات الصلاة والأذان.
+// ولو صار فيه نت نصحّح الفرق تلقائيًا.
+const BH_MIN=180,TK='tv.time.v1',MIN_OK=Date.UTC(2026,11,1);
+let TS={};try{TS=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+let CORR=0,CLOCK_BAD=false;
+function timeOk(t){return t>=MIN_OK&&t>=(TS.t||0)-120000}   // الوقت ما يرجع لورا
+(()=>{const raw=Date.now(),c=typeof TS.corr==='number'?TS.corr:0;
+  if(c&&timeOk(raw+c))CORR=c;else if(timeOk(raw))CORR=0;
+  else{CLOCK_BAD=true;CORR=TS.t?TS.t-raw:0}})();               // أفضل تقدير لين ينضبط: آخر وقت معروف
+function nowMs(){return Date.now()+CORR}                          // الوقت الحقيقي (UTC)
+function bhShift(t){return (BH_MIN+new Date(t).getTimezoneOffset())*60000}
+function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ قيمه المحلية = ساعة البحرين
+function toSys(b){return b-bhShift(b)-CORR}                       // وقت بحرين → ساعة النظام (لمنبّهات التلفزيون)
+function saveTime(){TS={t:nowMs(),corr:CORR};try{localStorage.setItem(TK,JSON.stringify({t:nowMs(),corr:CORR}))}catch(e){}}
+if(!CLOCK_BAD)saveTime();
+function setTrueTime(ms){CORR=ms-Date.now();if(Math.abs(CORR)<90000)CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange()}
+function afterTimeChange(){NSYNC='';done={};useToday();tick();nextOcc();syncNative();showHadith()}
 const I={
  fajr:'<path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 4v4M9.5 6.2 12 4l2.5 2.2"/>',
  sunrise:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v3M5.5 11l1.5 1.5M18.5 11 17 12.5"/>',
@@ -239,11 +274,11 @@ setInterval(()=>{const n=nativePlaying();
 document.getElementById('playbtn').onclick=()=>{
   if(nativePlaying()){Android.stopNotice();return}
   if(current){stopAudio();return}
-  const it=todayItems(new Date())[0]||SCH.items[0];
+  const it=todayItems(NOW())[0]||SCH.items[0];
   if(it)playFile(it.file,it.title,it.reciter)
 };
 function checkSchedule(now){
-  if(NDONE)return; // المنبّهات الأصلية تتولى الأذان والأدعية
+  if(NDONE||CLOCK_BAD)return; // المنبّهات الأصلية تتولى الأذان والأدعية
   const key=now.toDateString(),hm=f(now.getHours())+':'+f(now.getMinutes());
   todayItems(now).forEach(i=>{const k=key+i.file;if(timeOf(i)===hm&&!done[k]){done[k]=1;playFile(i.file,i.title,i.reciter)}});
   // الأذان عند الفجر والظهر والمغرب (الفجر بصوت أخفض) + تنبيه قبله بعشر دقائق
@@ -254,13 +289,15 @@ function checkSchedule(now){
   });
 }
 const box=document.getElementById('prayers');
-function toDate(hm,add=0){const [h,m]=hm.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);d.setDate(d.getDate()+add);return d}
+function toDate(hm,add=0){const [h,m]=hm.split(':').map(Number),d=NOW();d.setHours(h,m,0,0);d.setDate(d.getDate()+add);return d}
 const f=n=>String(n).padStart(2,'0');
+let lastDay='';
 function tick(){
-  const now=new Date();
-  document.getElementById('clock').textContent=now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const now=NOW(),ck=document.getElementById('clock');
+  ck.textContent=f(now.getHours())+':'+f(now.getMinutes());ck.classList.toggle('unsure',CLOCK_BAD);
+  const dk=dayKey(now);if(lastDay&&dk!==lastDay){lastDay=dk;useToday();nextOcc();showHadith()}lastDay=dk;
   // تعديل يدوي ليطابق التقويم الجعفري في حقيبة المؤمن (أم القرى يسبقه بيوم هالشهر)
-  document.getElementById('hijri').textContent=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date(now.getTime()+HOFF*864e5));
+  document.getElementById('hijri').textContent=hijriText(new Date(now.getTime()+HOFF*864e5));
   document.getElementById('greg').textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(now);
   document.getElementById('day').textContent='يوم '+new Intl.DateTimeFormat('ar',{weekday:'long'}).format(now);
   const ti=todayItems(now);
@@ -294,10 +331,10 @@ function calcDay(t){
 function applyDay(t){calcDay(t).forEach((x,i)=>sample[i][1]=x)}
 // ===== جدولة الأذان والأدعية بمنبّهات النظام (تشتغل حتى لو كنت في تطبيق ثاني) =====
 function syncNative(){
-  if(!NATIVE||!SCH.adhan)return;
-  const ev=[],now=Date.now(),cache=loadCache();
+  if(!NATIVE||!SCH.adhan||CLOCK_BAD)return;
+  const ev=[],now=NOW().getTime(),cache=loadCache();
   for(let k=0;k<7;k++){
-    const d=new Date();d.setDate(d.getDate()+k);const c=cache[dayKey(d)];if(!c)continue;
+    const d=NOW();d.setDate(d.getDate()+k);const c=cache[dayKey(d)];if(!c)continue;
     const a=calcDay(c);
     const at=hm=>{const [h,m]=hm.split(':').map(Number),x=new Date(d);x.setHours(h,m,0,0);return x.getTime()};
     [[0,.4,'الفجر'],[2,1,'الظهر'],[4,1,'المغرب']].forEach(([i,v,n])=>{const t=at(a[i]);
@@ -307,27 +344,27 @@ function syncNative(){
       const hm=i.after?addMin(a[PK.indexOf(i.after)],i.offset||0):i.time;
       ev.push({t:at(hm),kind:'play',title:i.title,sub:i.reciter,file:i.file,vol:1})});
   }
-  const fut=ev.filter(e=>e.t>now+3000).sort((x,y)=>x.t-y.t);
+  const fut=ev.filter(e=>e.t>now+3000).sort((x,y)=>x.t-y.t).map(e=>(e.t=toSys(e.t),e));
   const js=JSON.stringify(fut);if(js===NSYNC)return;NSYNC=js;
   try{NDONE=/^ok/.test(Android.schedule(js))}catch(e){NDONE=false}
 }
 setInterval(syncNative,30*60*1000);
-function useToday(){const t=loadCache()[dayKey(new Date())];if(t){applyDay(t);return true}return false}
+function useToday(){const t=loadCache()[dayKey(NOW())];if(t){applyDay(t);return true}return false}
 // جلب السنة كاملة مرة وحفظها (للعمل شهورًا بدون نت). نحفظ الأوقات الخمسة فقط ونحذف الأيام القديمة
 function fetchYear(y){
   return fetch(`https://api.aladhan.com/v1/calendar/${y}?latitude=${LAT}&longitude=${LON}&method=99&methodSettings=18,4,null&timezonestring=Asia/Bahrain&annual=true`)
     .then(r=>r.json()).then(j=>{
-      const c=loadCache(),old=Date.now()-10*864e5;let n=0;
+      const c=loadCache(),old=NOW().getTime()-10*864e5;let n=0;
       Object.values(j.data).forEach(mo=>mo.forEach(x=>{const t=x.timings;n++;
         c[x.date.gregorian.date]={Fajr:cut(t.Fajr),Sunrise:cut(t.Sunrise),Dhuhr:cut(t.Dhuhr),Sunset:cut(t.Sunset),Maghrib:cut(t.Maghrib)}}));
       Object.keys(c).forEach(k=>{const [d,m,yy]=k.split('-').map(Number);if(new Date(yy,m-1,d).getTime()<old)delete c[k]});
-      if(n>300){localStorage.setItem(CK,JSON.stringify(c));const fy=JSON.parse(localStorage.getItem('tv.prayer.fy')||'{}');fy[y]=Date.now();localStorage.setItem('tv.prayer.fy',JSON.stringify(fy))}
+      if(n>300){localStorage.setItem(CK,JSON.stringify(c));const fy=JSON.parse(localStorage.getItem('tv.prayer.fy')||'{}');fy[y]=nowMs();localStorage.setItem('tv.prayer.fy',JSON.stringify(fy))}
       useToday();tick();syncNative()}).catch(()=>{});
 }
 function ensureYears(maxAgeDays=60){
   let fy={};try{fy=JSON.parse(localStorage.getItem('tv.prayer.fy')||'{}')}catch(e){}
-  const y=new Date().getFullYear();
-  [y,y+1].forEach(Y=>{if(!fy[Y]||Date.now()-fy[Y]>maxAgeDays*864e5)fetchYear(Y)})}
+  const y=NOW().getFullYear();
+  [y,y+1].forEach(Y=>{if(!fy[Y]||nowMs()-fy[Y]>maxAgeDays*864e5)fetchYear(Y)})}
 useToday();                           // بدون نت: من آخر بيانات محفوظة
 ensureYears();setInterval(ensureYears,6*36e5);   // إعادة المحاولة كل 6 ساعات لو فشل الجلب
 // ===== تنبيه عام =====
@@ -353,7 +390,7 @@ function paintLast(){
   mc.textContent='آخر نتيجة · '+L.comp+' · '+x.d;
   mtm.textContent=L.rm+' - '+L.op;mcd.textContent=''}
 function renderMatch(){
-  const now=Date.now(),f=FX.find(x=>Date.parse(x.utc)+2.2*36e5>now),m=document.querySelector('.match');
+  const now=nowMs(),f=FX.find(x=>Date.parse(x.utc)+2.2*36e5>now),m=document.querySelector('.match');
   const left=f?Date.parse(f.utc)-now:0,big=!!f&&left<3*36e5;
   // نتيجة آخر مباراة تتناوب مع المباراة القادمة كل 8 ثوانٍ (وقت المباراة القريبة تبقى القادمة فقط)
   const want=(LAST&&f&&!big&&Math.floor(now/8000)%2===1)?'last':'next';
@@ -386,7 +423,7 @@ function fetchNext(){
     const e=j&&j.events&&j.events[0];
     if(e&&e.strTimestamp&&/real madrid/i.test(e.strEvent||'')){try{localStorage.setItem('tv.fx.api',JSON.stringify(e))}catch(x){}mergeApi(e)}}).catch(()=>{})}
 getJSON('tv-assets/fixtures.json').then(L=>{FXLOCAL=L;FX=L;renderMatch();setInterval(renderMatch,1000);
-  try{const c=JSON.parse(localStorage.getItem('tv.fx.api'));if(c&&Date.parse(String(c.strTimestamp).replace(' ','T')+'Z')>Date.now()-3*36e5)mergeApi(c)}catch(e){}
+  try{const c=JSON.parse(localStorage.getItem('tv.fx.api'));if(c&&Date.parse(String(c.strTimestamp).replace(' ','T')+'Z')>nowMs()-3*36e5)mergeApi(c)}catch(e){}
   fetchNext();fetchLast();setInterval(()=>{fetchNext();fetchLast()},3*36e5)}).catch(()=>{});
 // ===== صوت نقرة خفيف =====
 let AC;
@@ -459,7 +496,7 @@ const UPD_URL='https://bhspeed20-arch.github.io/majlis-tv/';
 function checkUpdate(){if(NATIVE)try{Android.updateFrom(UPD_URL)}catch(e){}}
 window.onUpdated=n=>{if(n>0)location.reload()};
 setTimeout(checkUpdate,30000);setInterval(checkUpdate,6*36e5);
-function doRefresh(){getWx();ensureYears(7);fetchNext();fetchLast();checkUpdate()}
+function doRefresh(){netTime();getWx();ensureYears(7);fetchNext();fetchLast();checkUpdate()}
 function refreshAll(){if(Date.now()-lastRef<20000)return;lastRef=Date.now();setTimeout(doRefresh,4000);setTimeout(doRefresh,45000)}
 wifiUpdate();setInterval(wifiUpdate,5000);addEventListener('online',()=>{wifiUpdate();refreshAll()});addEventListener('offline',wifiUpdate);
 // ===== الطقس (Open-Meteo، يحفظ آخر قراءة ويعرضها بدون نت) =====
@@ -472,10 +509,23 @@ function getWx(){fetch('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&
 getWx();setInterval(getWx,1800000);
 // ===== المناسبة القادمة (من التقويم الهجري في حقيبة المؤمن؛ شهر رجب 1448 حاليًا) =====
 let OCC={'1-2':'وصول الإمام الحسين (ع) إلى كربلاء','1-7':'منع الماء عن الإمام الحسين (ع) وأهل بيته','1-9':'تاسوعاء','1-10':'يوم عاشوراء · استشهاد الإمام الحسين (ع)','1-25':'استشهاد الإمام زين العابدين (ع)','2-1':'دخول سبايا كربلاء إلى الشام','2-3':'ولادة الإمام محمد الباقر (ع)','2-5':'استشهاد السيدة رقية بنت الحسين (ع)','2-7':'استشهاد الإمام الحسن المجتبى (ع)','2-20':'أربعينية الإمام الحسين (ع)','2-28':'وفاة النبي الأكرم (ص) · استشهاد الإمام الحسن المجتبى (ع)','2-29':'استشهاد الإمام الرضا (ع)','2-30':'استشهاد الإمام الرضا (ع)','3-1':'ليلة المبيت وهجرة النبي (ص)','3-5':'وفاة السيدة سكينة بنت الحسين (ع)','3-8':'استشهاد الإمام الحسن العسكري (ع)','3-9':'بداية إمامة الإمام المهدي (عج)','3-10':'زواج النبي (ص) من السيدة خديجة (ع)','3-12':'بداية أسبوع الوحدة','3-17':'ولادة النبي الأكرم (ص) والإمام جعفر الصادق (ع)','4-8':'ولادة الإمام الحسن العسكري (ع)','4-10':'وفاة السيدة فاطمة المعصومة (ع)','5-5':'ولادة السيدة زينب الكبرى (ع)','5-13':'استشهاد السيدة فاطمة الزهراء (ع)','5-15':'ولادة الإمام زين العابدين (ع)','6-3':'استشهاد السيدة فاطمة الزهراء (ع)','6-13':'وفاة السيدة أم البنين (ع)','6-20':'ولادة السيدة فاطمة الزهراء (ع)','6-26':'استشهاد الإمام علي الهادي (ع)','7-10':'ولادة الإمام محمد الجواد (ع)','7-13':'ولادة أمير المؤمنين الإمام علي (ع)','7-15':'وفاة السيدة زينب الكبرى (ع)','7-25':'شهادة الإمام موسى الكاظم (ع)','7-27':'المبعث النبوي الشريف','8-3':'ولادة الإمام الحسين (ع)','8-4':'ولادة أبي الفضل العباس (ع)','8-5':'ولادة الإمام زين العابدين (ع)','8-11':'ولادة علي الأكبر (ع)','8-15':'ولادة الإمام المهدي (عج)','9-10':'وفاة السيدة خديجة الكبرى (ع)','9-15':'ولادة الإمام الحسن المجتبى (ع)','9-18':'ليلة القدر · ليلة 19 رمضان (ليلة ضربة الإمام علي)','9-19':'ضربة الإمام علي (ع)','9-20':'ليلة القدر · ليلة 21 رمضان','9-22':'ليلة القدر · ليلة 23 رمضان','9-21':'استشهاد أمير المؤمنين الإمام علي (ع)','10-1':'عيد الفطر المبارك','10-25':'استشهاد الإمام جعفر الصادق (ع)','11-1':'ولادة السيدة فاطمة المعصومة (ع)','11-11':'ولادة الإمام علي الرضا (ع)','11-25':'يوم دحو الأرض','11-29':'استشهاد الإمام محمد الجواد (ع)','11-30':'استشهاد الإمام محمد الجواد (ع)','12-1':'زواج الإمام علي (ع) من السيدة فاطمة الزهراء (ع)','12-7':'استشهاد الإمام محمد الباقر (ع)','12-8':'خروج الإمام الحسين (ع) من مكة','12-9':'يوم عرفة','12-10':'عيد الأضحى المبارك','12-15':'ولادة الإمام علي الهادي (ع)','12-18':'عيد الغدير الأغر','12-24':'يوم المباهلة'};
-const hjf=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'});
-function hjKey(d){const p=hjf.formatToParts(new Date(d.getTime()+HOFF*864e5)).reduce((a,x)=>(a[x.type]=x.value,a),{});return +p.month+'-'+ +p.day}  // نفس إزاحة -1 المستخدمة أعلاه
+// التاريخ الهجري يُحسب داخل التلفزيون (بدون نت). لو متصفح التلفزيون ما يدعم تقويم أم القرى نستخدم الحساب الجدولي بدل ما يطلع ميلادي
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const hjf=(()=>{try{const x=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+  return /islamic/.test(x.resolvedOptions().calendar)?x:null}catch(e){return null}})();
+function hijri(d){
+  if(hjf){const p=hjf.formatToParts(d).reduce((a,x)=>(a[x.type]=x.value,a),{});return{y:parseInt(p.year),m:+p.month,d:+p.day}}
+  // الحساب الجدولي (كويتي) من التاريخ المحلي
+  const jd=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)+2440588;
+  let l=jd-1948440+10632;const n=Math.floor((l-1)/10631);l=l-10631*n+354;
+  const j=Math.floor((10985-l)/5316)*Math.floor(50*l/17719)+Math.floor(l/5670)*Math.floor(43*l/15238);
+  l=l-Math.floor((30-j)/15)*Math.floor(17719*j/50)-Math.floor(j/16)*Math.floor(15238*j/43)+29;
+  const m=Math.floor(24*l/709);return{y:30*n+j-30,m,d:l-Math.floor(709*m/24)}}
+const hjAr=hjf?new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}):null;
+function hijriText(d){if(hjAr)return hjAr.format(d);const h=hijri(d);return h.d.toLocaleString('ar-EG')+' '+HM[h.m-1]+' '+h.y.toLocaleString('ar-EG',{useGrouping:false})+' هـ'}
+function hjKey(d){const h=hijri(new Date(d.getTime()+HOFF*864e5));return h.m+'-'+h.d}  // نفس إزاحة -1 المستخدمة أعلاه
 function dayWord(n){return n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':n<=10?'بعد '+n+' أيام':'بعد '+n+' يومًا'}
-function nextOcc(){const t=new Date();t.setHours(12,0,0,0);
+function nextOcc(){const t=NOW();t.setHours(12,0,0,0);
   for(let i=0;i<=45;i++){const k=hjKey(new Date(t.getTime()+i*864e5));if(OCC[k]){document.getElementById('occ').textContent=OCC[k];document.getElementById('occd').textContent=dayWord(i);return}}
   document.getElementById('occ').textContent='لا مناسبة قريبة';document.getElementById('occd').textContent=''}
 nextOcc();setInterval(nextOcc,3600000);
@@ -486,18 +536,20 @@ document.getElementById('hijri').onclick=()=>{
   showToast('التاريخ الهجري: '+document.getElementById('hijri').textContent+' · اضغط OK مرة ثانية للتغيير');
 };
 // ===== حديث اليوم (من ملف الأحاديث، يتغيّر كل يوم) =====
-getJSON('tv-assets/hadith.json').then(L=>{
-  const d=new Date(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%L.length,h=L[n];
+let HAD=null;function showHadith(){if(HAD)paintHadith(HAD)}
+getJSON('tv-assets/hadith.json').then(L=>{HAD=L;paintHadith(L)}).catch(()=>{});
+function paintHadith(L){
+  const d=NOW(),n=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%L.length,h=L[n];
   document.getElementById('hd').textContent='«'+h.text+'»';
   document.getElementById('hdsrc').textContent=h.imam+' · '+h.src;
-}).catch(()=>{});
+}
 // ===== خلفيات متبدّلة بنعومة =====
 const BGS=['bg1.png','bg2.png','bg3.png','bg4.jpg'].map(x=>'tv-assets/bg/'+x);
 BGS.forEach(u=>{const i=new Image();i.src=u});
 const BL=[...document.querySelectorAll('.bgl')];let bt=0;
 function showBg(i){const n=BL[1-bt];n.style.backgroundImage='url("'+BGS[i]+'")';n.classList.add('on');BL[bt].classList.remove('on');bt=1-bt}
 // خلفية جديدة كل يوم (حسب التاريخ)
-const dayBg=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)%BGS.length};
+const dayBg=()=>{const d=NOW();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)%BGS.length};
 let bi=dayBg();showBg(bi);setInterval(()=>{const n=dayBg();if(n!==bi){bi=n;showBg(bi)}},60000);
 // ===== شرائح تأتي وتروح (واحدة كل مرة) =====
 const CHIP_MS=9000;
@@ -512,6 +564,40 @@ function nextChip(){
   ci=(ci+1)%ok.length;chipEls.forEach(c=>c.classList.remove('show'));ok[ci].classList.add('show');
   if(!visibleFx(cur)){cur.classList.remove('focus');cur=fx.find(visibleFx);cur.classList.add('focus')}
 }
+// ===== ضبط الساعة بالريموت (يفتح تلقائيًا لو ساعة التلفزيون رجعت لتاريخ قديم، أو بالضغط OK على الساعة) =====
+let tsOpen=false,tsV=null,tsF=1;const tsEl=document.getElementById('tset');
+function tsPaint(){const v=tsV;
+  document.getElementById('tsd').textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())));
+  document.getElementById('tsh').textContent=f(v.getHours());document.getElementById('tsm').textContent=f(v.getMinutes());
+  ['tsd','tsh','tsm'].forEach((id,i)=>document.getElementById(id).classList.toggle('on',i===tsF))}
+function openTimeSet(auto){tsV=NOW();tsV.setSeconds(0,0);tsF=1;tsOpen=true;
+  document.getElementById('tsmsg').textContent=auto?'ساعة التلفزيون رجعت لوقت قديم (غالبًا بعد انقطاع الكهرباء). اضبطها مرة وحدة':'اضبط الوقت والتاريخ بالريموت';
+  tsPaint();tsEl.classList.add('on')}
+function closeTimeSet(){tsOpen=false;tsEl.classList.remove('on')}
+document.getElementById('clock').onclick=()=>openTimeSet(false);
+addEventListener('keydown',ev=>{if(!tsOpen)return;ev.preventDefault();ev.stopImmediatePropagation();wake();
+  const k=ev.key,v=tsV;
+  if(k==='ArrowLeft')tsF=Math.max(0,tsF-1);else if(k==='ArrowRight')tsF=Math.min(2,tsF+1);
+  else if(k==='ArrowUp'||k==='ArrowDown'){const s=k==='ArrowUp'?1:-1;
+    if(tsF===0)v.setDate(v.getDate()+s);else if(tsF===1)v.setHours((v.getHours()+s+24)%24);else v.setMinutes((v.getMinutes()+s+60)%60)}
+  else if(k==='Enter'){const b=v.getTime();closeTimeSet();setTrueTime(b-bhShift(b));showToast('انضبطت الساعة '+f(v.getHours())+':'+f(v.getMinutes()));return}
+  else if(['Escape','Backspace','GoBack','BrowserBack'].includes(k)){closeTimeSet();return}
+  tsPaint()},true);
+// ===== تصحيح تلقائي من النت (إذا توفر) =====
+function netTime(){const t0=Date.now();
+  return fetch('https://api.aladhan.com/v1/currentTimestamp?zone=Asia/Bahrain',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    let s=Number(j&&j.data);if(!(s>0))return;if(s<1e11)s*=1000;if(s<MIN_OK)return;
+    const raw=(t0+Date.now())/2,c=s-raw,nc=Math.abs(c)<90000?0:c;
+    if(CLOCK_BAD||Math.abs(nc-CORR)>60000){if(tsOpen)closeTimeSet();CORR=nc;CLOCK_BAD=false;saveTime();afterTimeChange()}}).catch(()=>{})}
+// لو ساعة التلفزيون تغيّرت فجأة وهو شغّال (مزامنة النظام أو رجوع لتاريخ قديم)
+let jR=Date.now(),jM=performance.now();
+setInterval(()=>{const r=Date.now(),m=performance.now(),d=(r-jR)-(m-jM);jR=r;jM=m;
+  if(Math.abs(d)>60000){
+    if(!CLOCK_BAD&&!timeOk(nowMs())){CLOCK_BAD=true;CORR=TS.t?TS.t-r:0;afterTimeChange();openTimeSet(true)}
+    netTime()}
+  if(!CLOCK_BAD)saveTime()},5000);
+setTimeout(()=>{if(CLOCK_BAD)openTimeSet(true)},3500);
+setTimeout(netTime,5000);
 // ===== شعار الافتتاح =====
 setTimeout(()=>document.getElementById('intro').classList.add('gone'),3000);
 tick();setInterval(tick,1000);
