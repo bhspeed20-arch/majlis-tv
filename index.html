@@ -245,7 +245,8 @@ function bhShift(t){return 0}   // الوقت والتاريخ نفس ساعة �
 function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ قيمه المحلية = ساعة البحرين
 function toSys(b){return b-bhShift(b)-CORR}                       // وقت بحرين → ساعة النظام (لمنبّهات التلفزيون)
 function saveTime(){TS={t:nowMs(),corr:CORR};try{localStorage.setItem(TK,JSON.stringify({t:nowMs(),corr:CORR}))}catch(e){}}
-if(!CLOCK_BAD)saveTime();
+if(!CLOCK_BAD&&nowMs()>=MIN_OK)saveTime();
+function CLK_OK(){const t=nowMs();return t>=MIN_OK&&t>=(TS.t||0)-120000}   // ساعة التلفزيون معقولة (مو تاريخ المصنع بعد انقطاع الكهرباء)
 function setTrueTime(ms){CORR=ms-Date.now();if(Math.abs(CORR)<90000)CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange()}
 function afterTimeChange(){NSYNC='';done={};useToday();tick();nextOcc();syncNative();showHadith()}
 const I={
@@ -354,6 +355,7 @@ function applyDay(t){calcDay(t).forEach((x,i)=>sample[i][1]=x)}
 // ===== جدولة الأذان والأدعية بمنبّهات النظام (تشتغل حتى لو كنت في تطبيق ثاني) =====
 function syncNative(){
   if(!NATIVE||!SCH.adhan||CLOCK_BAD)return;
+  if(!CLK_OK()){NSYNC='';try{Android.schedule('[]')}catch(e){}return}   // ساعة غلط: لا نجدول أذان ولا أدعية على وقت غلط
   const ev=[],now=NOW().getTime(),cache=loadCache();
   for(let k=0;k<7;k++){
     const d=NOW();d.setDate(d.getDate()+k);const c=cache[dayKey(d)];if(!c)continue;
@@ -385,13 +387,13 @@ function fetchYear(y){
 }
 function ensureYears(maxAgeDays=60){
   let fy={};try{fy=JSON.parse(localStorage.getItem('tv.prayer.fy')||'{}')}catch(e){}
-  if(nowMs()<MIN_OK)return;           // ساعة التلفزيون قديمة (انقطعت الكهرباء): لا نجلب سنة غلط
+  if(!CLK_OK())return;           // ساعة التلفزيون قديمة (انقطعت الكهرباء): لا نجلب سنة غلط
   const y=NOW().getFullYear();
   [y,y+1].forEach(Y=>{if(!fy[Y]||nowMs()-fy[Y]>maxAgeDays*864e5)fetchYear(Y)})}
 useToday();                           // بدون نت: من آخر بيانات محفوظة
 // كشف قفزة ساعة التلفزيون (مثلًا بعد انقطاع الكهرباء لما تتصحح من النت): نعيد حساب كل شي فورًا
 let LASTWALL=Date.now();
-setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}},5000);
+setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}if(CLK_OK())saveTime()},5000);
 ensureYears();setInterval(ensureYears,6*36e5);   // إعادة المحاولة كل 6 ساعات لو فشل الجلب
 // ===== تنبيه عام =====
 let toastT;
