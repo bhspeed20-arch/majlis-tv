@@ -198,7 +198,7 @@ html.lite .chips .chip{transition:opacity .5s linear,transform .5s ease-out}
     <div class="left">
       <div class="majlis">مجلس بيت الشمر<small>قرية الديه</small></div>
       <div class="clk">
-        <div class="clock fx" id="clock" title="اضغط OK لضبط الساعة">00:00</div>
+        <div class="clock" id="clock">00:00</div>
         <div class="dates"><b id="hijri" class="fx" title="اضغط OK لتعديل التاريخ الهجري"></b><i class="dot"></i><span id="greg"></span></div>
         <div class="idcap">بتوقيت بيت الشمر</div>
       </div>
@@ -238,9 +238,7 @@ const BH_MIN=180,TK='tv.time.v1',MIN_OK=Date.UTC(2026,11,1);
 let TS={};try{TS=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
 let CORR=0,CLOCK_BAD=false;
 function timeOk(t){return t>=MIN_OK&&t>=(TS.t||0)-120000}   // الوقت ما يرجع لورا
-(()=>{const raw=Date.now(),c=typeof TS.corr==='number'?TS.corr:0;
-  if(c&&timeOk(raw+c))CORR=c;else if(timeOk(raw))CORR=0;
-  else{CLOCK_BAD=true;CORR=TS.t?TS.t-raw:0}})();               // أفضل تقدير لين ينضبط: آخر وقت معروف
+// بطلب صاحب التلفزيون: الوقت من ساعة التلفزيون مباشرة، بدون أي تصحيح أو نافذة ضبط               // أفضل تقدير لين ينضبط: آخر وقت معروف
 function nowMs(){return Date.now()+CORR}                          // الوقت الحقيقي (UTC)
 function bhShift(t){return (BH_MIN+new Date(t).getTimezoneOffset())*60000}
 function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ قيمه المحلية = ساعة البحرين
@@ -585,7 +583,6 @@ function openTimeSet(auto){tsV=NOW();tsV.setSeconds(0,0);tsF=1;tsOpen=true;
   document.getElementById('tsmsg').textContent=auto?'ساعة التلفزيون رجعت لوقت قديم (غالبًا بعد انقطاع الكهرباء). اضبطها مرة وحدة':'اضبط الوقت والتاريخ بالريموت';
   tsPaint();tsEl.classList.add('on')}
 function closeTimeSet(){tsOpen=false;tsEl.classList.remove('on')}
-document.getElementById('clock').onclick=()=>openTimeSet(false);
 addEventListener('keydown',ev=>{if(!tsOpen)return;ev.preventDefault();ev.stopImmediatePropagation();wake();
   const k=ev.key,v=tsV;
   if(k==='ArrowLeft')tsF=Math.max(0,tsF-1);else if(k==='ArrowRight')tsF=Math.min(2,tsF+1);
@@ -595,20 +592,7 @@ addEventListener('keydown',ev=>{if(!tsOpen)return;ev.preventDefault();ev.stopImm
   else if(['Escape','Backspace','GoBack','BrowserBack'].includes(k)){closeTimeSet();return}
   tsPaint()},true);
 // ===== تصحيح تلقائي من النت (إذا توفر) =====
-function netTime(){const t0=Date.now();
-  return fetch('https://api.aladhan.com/v1/currentTimestamp?zone=Asia/Bahrain',{cache:'no-store'}).then(r=>r.json()).then(j=>{
-    let s=Number(j&&j.data);if(!(s>0))return;if(s<1e11)s*=1000;if(s<MIN_OK)return;
-    const raw=(t0+Date.now())/2,c=s-raw,nc=Math.abs(c)<90000?0:c;
-    if(CLOCK_BAD||Math.abs(nc-CORR)>60000){if(tsOpen)closeTimeSet();CORR=nc;CLOCK_BAD=false;saveTime();afterTimeChange()}}).catch(()=>{})}
-// لو ساعة التلفزيون تغيّرت فجأة وهو شغّال (مزامنة النظام أو رجوع لتاريخ قديم)
-let jR=Date.now(),jM=performance.now();
-setInterval(()=>{const r=Date.now(),m=performance.now(),d=(r-jR)-(m-jM);jR=r;jM=m;
-  if(Math.abs(d)>60000){
-    if(!CLOCK_BAD&&!timeOk(nowMs())){CLOCK_BAD=true;CORR=TS.t?TS.t-r:0;afterTimeChange();openTimeSet(true)}
-    netTime()}
-  if(!CLOCK_BAD)saveTime()},5000);
-setTimeout(()=>{if(CLOCK_BAD)openTimeSet(true)},3500);
-setTimeout(netTime,5000);
+function netTime(){}
 // ===== شعار الافتتاح =====
 setTimeout(()=>document.getElementById('intro').classList.add('gone'),3000);
 tick();setInterval(tick,1000);
