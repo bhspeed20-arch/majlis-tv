@@ -247,8 +247,9 @@ function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ 
 function toSys(b){return b-bhShift(b)-CORR}                       // وقت بحرين → ساعة النظام (لمنبّهات التلفزيون)
 function saveTime(){TS={t:nowMs(),corr:CORR};try{localStorage.setItem(TK,JSON.stringify({t:nowMs(),corr:CORR}))}catch(e){}}
 if(!CLOCK_BAD&&nowMs()>=MIN_OK)saveTime();
-function CLK_OK(){const t=nowMs();return t>=MIN_OK&&t>=(TS.t||0)-120000}   // ساعة التلفزيون معقولة (مو تاريخ المصنع بعد انقطاع الكهرباء)
-function setTrueTime(ms){CORR=ms-Date.now();if(Math.abs(CORR)<90000)CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange()}
+function CLK_OK(){const t=Date.now();return t>=MIN_OK&&t>=(TS.t||0)-120000}   // ساعة النظام نفسها معقولة (مو تاريخ المصنع بعد انقطاع الكهرباء)
+function NOW_OK(){const t=nowMs();return t>=MIN_OK&&t>=(TS.t||0)-120000}   // الوقت اللي نعرضه معقول (حتى لو تقدير أو ضبط يدوي)
+function setTrueTime(ms){CORR=ms-Date.now();if(Math.abs(CORR)<90000)CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange();syncClockFx()}
 function afterTimeChange(){NSYNC='';done={};useToday();tick();nextOcc();syncNative();showHadith()}
 const I={
  fajr:'<path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 4v4M9.5 6.2 12 4l2.5 2.2"/>',
@@ -394,7 +395,7 @@ function ensureYears(maxAgeDays=60){
 useToday();                           // بدون نت: من آخر بيانات محفوظة
 // كشف قفزة ساعة التلفزيون (مثلًا بعد انقطاع الكهرباء لما تتصحح من النت): نعيد حساب كل شي فورًا
 let LASTWALL=Date.now();
-setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(CLOCK_BAD&&timeOk(n)){CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange();ensureYears(7)}if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}if(CLK_OK())saveTime()},5000);
+setInterval(()=>{const n=Date.now(),d=n-LASTWALL;LASTWALL=n;if(CORR!==0&&timeOk(n)){CORR=0;CLOCK_BAD=false;saveTime();afterTimeChange();ensureYears(7)}if(Math.abs(d-5000)>120000){afterTimeChange();ensureYears(7)}if(NOW_OK())saveTime();syncClockFx()},5000);
 ensureYears();setInterval(ensureYears,6*36e5);   // إعادة المحاولة كل 6 ساعات لو فشل الجلب
 // ===== تنبيه عام =====
 let toastT;
@@ -486,6 +487,14 @@ const APPS=[['com.google.android.youtube.tv','YouTube'],['net.mbc.shahidTV','Sha
 const fx=[...document.querySelectorAll('.fx')];
 let cur=fx.find(e=>e.classList.contains('focus'))||fx[0];cur.classList.add('focus');
 function setFocus(e){if(!e||e===cur)return;cur.classList.remove('focus');cur=e;cur.classList.add('focus');if(allOpen&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});click()}
+// الساعة تصير قابلة للاختيار بالأسهم (و OK يفتح الضبط) فقط لما يكون الوقت تقديري أو مضبوط يدويًا
+const clockEl=document.getElementById('clock');
+function syncClockFx(){const want=CLOCK_BAD||CORR!==0,has=fx.includes(clockEl);
+  if(want&&!has){clockEl.classList.add('fx');fx.push(clockEl)}
+  else if(!want&&has){if(cur===clockEl)setFocus(fx.find(e=>e.id==='hijri')||fx[0]);clockEl.classList.remove('fx','focus');fx.splice(fx.indexOf(clockEl),1)}}
+clockEl.onclick=()=>{if(CLOCK_BAD||CORR!==0)openTimeSet(CLOCK_BAD)};
+syncClockFx();
+if(CLOCK_BAD)setTimeout(()=>showToast('الوقت تقديري (بعد انقطاع الكهرباء). للضبط: اختر الساعة بالأسهم واضغط OK'),4000);
 function center(e){const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 function move(dir){
   const [cx,cy]=center(cur);let best=null,bd=1e9;
@@ -607,7 +616,7 @@ addEventListener('keydown',ev=>{if(!tsOpen)return;ev.preventDefault();ev.stopImm
   const k=ev.key,v=tsV;
   if(k==='ArrowLeft')tsF=Math.max(0,tsF-1);else if(k==='ArrowRight')tsF=Math.min(2,tsF+1);
   else if(k==='ArrowUp'||k==='ArrowDown'){const s=k==='ArrowUp'?1:-1;
-    if(tsF===0)v.setDate(v.getDate()+s);else if(tsF===1)v.setHours((v.getHours()+s+24)%24);else v.setMinutes((v.getMinutes()+s+60)%60)}
+    if(tsF===0)v.setDate(v.getDate()+s);else if(tsF===1)v.setHours(v.getHours()+s);else v.setMinutes(v.getMinutes()+s)}
   else if(k==='Enter'){const b=v.getTime();closeTimeSet();setTrueTime(b-bhShift(b));showToast('انضبطت الساعة '+f(v.getHours())+':'+f(v.getMinutes()));return}
   else if(['Escape','Backspace','GoBack','BrowserBack'].includes(k)){closeTimeSet();return}
   tsPaint()},true);
