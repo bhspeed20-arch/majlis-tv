@@ -240,7 +240,7 @@ let CORR=0,CLOCK_BAD=false;
 function timeOk(t){return t>=MIN_OK&&t>=(TS.t||0)-120000}   // الوقت ما يرجع لورا
 // بطلب صاحب التلفزيون: الوقت من ساعة التلفزيون مباشرة، بدون أي تصحيح أو نافذة ضبط               // أفضل تقدير لين ينضبط: آخر وقت معروف
 function nowMs(){return Date.now()+CORR}                          // الوقت الحقيقي (UTC)
-function bhShift(t){return (BH_MIN+new Date(t).getTimezoneOffset())*60000}
+function bhShift(t){return 0}   // الوقت والتاريخ نفس ساعة التلفزيون بالضبط (منطقته الزمنية من إعداداته)
 function NOW(){const t=nowMs();return new Date(t+bhShift(t))}     // تاريخ قيمه المحلية = ساعة البحرين
 function toSys(b){return b-bhShift(b)-CORR}                       // وقت بحرين → ساعة النظام (لمنبّهات التلفزيون)
 function saveTime(){TS={t:nowMs(),corr:CORR};try{localStorage.setItem(TK,JSON.stringify({t:nowMs(),corr:CORR}))}catch(e){}}
