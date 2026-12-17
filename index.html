@@ -146,6 +146,7 @@
   .match.big img{height:4.2cqw}.match.big .m2{font-size:1.38cqw}.match.big .tm{font-size:2.5cqw}.match.big .cd{display:block}
   .ctl{position:fixed;top:8px;right:8px;z-index:30;display:flex;gap:6px}
   .ctl button{background:#1d2540;color:#fff;border:1px solid #39426a;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer}
+  .fx:focus{outline:none}
 </style>
 <style id="lite">
 /* وضع خفيف لمعالجات التلفزيون الضعيفة: بدون ضبابية خلفية ولا حركة ظلال */
@@ -485,8 +486,10 @@ const APPS=[['com.google.android.youtube.tv','YouTube'],['net.mbc.shahidTV','Sha
   if(NATIVE){document.querySelector('.ctl').style.display='none';document.querySelector('.note').style.display='none'}
   box.firstElementChild&&box.firstElementChild.classList.add('focus')})();
 const fx=[...document.querySelectorAll('.fx')];
-let cur=fx.find(e=>e.classList.contains('focus'))||fx[0];cur.classList.add('focus');
-function setFocus(e){if(!e||e===cur)return;cur.classList.remove('focus');cur=e;cur.classList.add('focus');if(allOpen&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});click()}
+// تركيز المتصفح نفسه يمشي مع الاختيار، عشان أي ضغطة من التلفزيون تروح للعنصر الصح
+function domFocus(e){try{if(!e.hasAttribute('tabindex'))e.setAttribute('tabindex','-1');e.focus({preventScroll:true})}catch(x){}}
+let cur=fx.find(e=>e.classList.contains('focus'))||fx[0];cur.classList.add('focus');domFocus(cur);
+function setFocus(e){if(!e||e===cur)return;cur.classList.remove('focus');cur=e;cur.classList.add('focus');domFocus(e);if(allOpen&&e.scrollIntoView)e.scrollIntoView({block:'nearest'});click()}
 // الساعة تصير قابلة للاختيار بالأسهم (و OK يفتح الضبط) فقط لما يكون الوقت تقديري أو مضبوط يدويًا
 const clockEl=document.getElementById('clock');
 function syncClockFx(){const want=CLOCK_BAD||CORR!==0,has=fx.includes(clockEl);
@@ -506,11 +509,15 @@ function move(dir){
 const IDLE_MS=45000;let idleT;
 function wake(){const was=tv.classList.contains('idle');tv.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>tv.classList.add('idle'),IDLE_MS);return was}
 ['mousemove','pointerdown'].forEach(ev=>addEventListener(ev,wake));
+// OK يضغط على العنصر المختار عندنا فقط. نمنع تصرّف المتصفح الافتراضي، لأن متصفح التلفزيون كان يضغط على أول أيقونة (يوتيوب) بعد ما نفتح التطبيق المختار
+const isOK=ev=>ev.key==='Enter'||ev.keyCode===13||ev.keyCode===23;
+['keyup','keypress'].forEach(t=>addEventListener(t,ev=>{if(isOK(ev)||/^Arrow/.test(ev.key))ev.preventDefault()},true));
 addEventListener('keydown',ev=>{
+  const ok=isOK(ev),m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[ev.key];
+  if(ok||m)ev.preventDefault();
   if(wake())return; // أول ضغطة توقظ الشاشة فقط
-  const m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[ev.key];
-  if(m){ev.preventDefault();move(m)}
-  else if(ev.key==='Enter'){click();cur.click()}
+  if(m){move(m)}
+  else if(ok){if(ev.repeat)return;click();cur.click()}
   else if(ev.key==='Escape'){if(allOpen)closeAll();else{stopAudio();if(NATIVE)try{Android.stopNotice()}catch(e){}}}
 });
 wake();
@@ -600,7 +607,7 @@ function chipOk(c){const d=c.querySelector('#dua');return !(d&&d.textContent.sta
 function nextChip(){
   const ok=chipEls.filter(chipOk);if(!ok.length)return;
   ci=(ci+1)%ok.length;chipEls.forEach(c=>c.classList.remove('show'));ok[ci].classList.add('show');
-  if(!visibleFx(cur)){cur.classList.remove('focus');cur=fx.find(visibleFx);cur.classList.add('focus')}
+  if(!visibleFx(cur)){cur.classList.remove('focus');cur=fx.find(visibleFx);cur.classList.add('focus');domFocus(cur)}
 }
 // ===== ضبط الساعة بالريموت (يفتح تلقائيًا لو ساعة التلفزيون رجعت لتاريخ قديم، أو بالضغط OK على الساعة) =====
 let tsOpen=false,tsV=null,tsF=1;const tsEl=document.getElementById('tset');
