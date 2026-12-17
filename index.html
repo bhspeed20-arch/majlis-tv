@@ -430,18 +430,32 @@ function renderMatch(){
   if(want!==curView&&!swapT){m.classList.add('sw');swapT=setTimeout(()=>{curView=want;paint();m.classList.remove('sw');swapT=0},460);return}
   if(!swapT)paint();
   m.classList.toggle('big',big)}
+// آخر نتيجة: نحفظ الأحدث فقط ونعرضها حتى بدون نت
+function takeLast(L){if(!L||isNaN(Date.parse(L.utc))||isNaN(L.rm)||isNaN(L.op))return false;
+  if(LAST&&Date.parse(LAST.utc)>Date.parse(L.utc))return false;LAST=L;try{localStorage.setItem('tv.fx.last2',JSON.stringify(L))}catch(x){}return true}
 function setLast(e){
   const hs=e.intHomeScore,as=e.intAwayScore;if(hs==null||as==null||hs===''||as==='')return;
   const home=/real madrid/i.test(e.strHomeTeam),o=home?e.strAwayTeam:e.strHomeTeam;
-  LAST={utc:String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),home,opp:TM[o]||o,rm:+(home?hs:as),op:+(home?as:hs),comp:LG[e.strLeague]||e.strLeague}}
-function fetchLast(){
+  takeLast({utc:String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),home,opp:TM[o]||o,rm:+(home?hs:as),op:+(home?as:hs),comp:LG[e.strLeague]||e.strLeague})}
+// المصدر الأساسي ESPN (بدون مفتاح، فيه مباريات الفريق برّا وداخل وكل البطولات). TheSportsDB المجاني يعطي مباريات الأرض بس، فصار احتياط
+function setLastEspn(ev){const c=ev.competitions&&ev.competitions[0];if(!c||!c.status||!c.status.type||!c.status.type.completed)return false;
+  const cs=c.competitors||[],rm=cs.find(x=>x.team&&/real madrid/i.test(x.team.displayName||'')),op=cs.find(x=>x!==rm);if(!rm||!op)return false;
+  const sc=x=>{const v=x.score;return +(v!=null&&typeof v==='object'?(v.displayValue!=null?v.displayValue:v.value):v)},n=op.team.displayName,lg=(ev.league&&ev.league.name)||'';
+  return takeLast({utc:ev.date,home:rm.homeAway==='home',opp:TM[n]||n,rm:sc(rm),op:sc(op),comp:LG[lg]||lg})||true}
+const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN_LG=['all','esp.copa_del_rey','esp.super_cup'];
+function fetchLastTSDB(){
   fetch('https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=133738').then(r=>r.json()).then(j=>{
-    const e=j&&j.results&&j.results[0];
-    if(e&&/real madrid/i.test(e.strEvent||'')){try{localStorage.setItem('tv.fx.last',JSON.stringify(e))}catch(x){}setLast(e)}}).catch(()=>{})}
+    const e=j&&j.results&&j.results[0];if(e&&/real madrid/i.test(e.strEvent||''))setLast(e)}).catch(()=>{})}
+function fetchLast(){
+  Promise.all(ESPN_LG.map(l=>fetch(ESPN+l+'/teams/86/schedule').then(r=>r.json()).then(j=>(j&&j.events)||[]).catch(()=>[]))).then(a=>{
+    const evs=[].concat(...a).filter(e=>e&&e.date&&Date.parse(e.date)<=nowMs()).sort((x,y)=>Date.parse(y.date)-Date.parse(x.date));
+    for(const e of evs)if(setLastEspn(e))return;
+    fetchLastTSDB()})}
 try{const c=JSON.parse(localStorage.getItem('tv.fx.last'));if(c)setLast(c)}catch(e){}
+try{takeLast(JSON.parse(localStorage.getItem('tv.fx.last2')))}catch(e){}
 let FXLOCAL=[];
-const LG={'Spanish La Liga':'الدوري الإسباني','La Liga':'الدوري الإسباني','UEFA Champions League':'دوري أبطال أوروبا','Copa del Rey':'كأس الملك','Supercopa de España':'كأس السوبر الإسباني','Spanish Super Cup':'كأس السوبر الإسباني','FIFA Club World Cup':'كأس العالم للأندية','FIFA Intercontinental Cup':'كأس الإنتركونتيننتال'};
-const TM={'Real Ávila':'ريال أبيلا','Osasuna':'أوساسونا','Getafe':'خيتافي','Deportivo La Coruña':'ديبورتيفو لا كورونيا','Barcelona':'برشلونة','Atlético Madrid':'أتلتيكو مدريد','Sevilla':'إشبيلية','Valencia':'فالنسيا','Villarreal':'فياريال','Real Betis':'ريال بيتيس','Real Sociedad':'ريال سوسيداد','Athletic Bilbao':'أتلتيك بيلباو','Celta Vigo':'سيلتا فيغو','Girona':'جيرونا','Mallorca':'مايوركا','Rayo Vallecano':'رايو فاييكانو','Espanyol':'إسبانيول','Alavés':'ألافيس','Elche':'إلتشي','Levante':'ليفانتي','Real Oviedo':'ريال أوفييدو','Bayern Munich':'بايرن ميونخ','Manchester City':'مانشستر سيتي','Liverpool':'ليفربول','Arsenal':'أرسنال','Juventus':'يوفنتوس','Inter':'إنتر ميلان','AC Milan':'ميلان','Paris SG':'باريس سان جيرمان','Paris Saint-Germain':'باريس سان جيرمان','Borussia Dortmund':'بوروسيا دورتموند','Chelsea':'تشلسي','Napoli':'نابولي','Atalanta':'أتالانتا','Benfica':'بنفيكا','Porto':'بورتو','LASK':'لاسك','Shakhtar Donetsk':'شاختار دونيتسك'};
+const LG={'Spanish La Liga':'الدوري الإسباني','La Liga':'الدوري الإسباني','Spanish LALIGA':'الدوري الإسباني','Spanish Copa del Rey':'كأس الملك','Spanish Supercopa':'كأس السوبر الإسباني','UEFA Champions League':'دوري أبطال أوروبا','Copa del Rey':'كأس الملك','Supercopa de España':'كأس السوبر الإسباني','Spanish Super Cup':'كأس السوبر الإسباني','FIFA Club World Cup':'كأس العالم للأندية','FIFA Intercontinental Cup':'كأس الإنتركونتيننتال'};
+const TM={'Real Ávila':'ريال أبيلا','Athletic Club':'أتلتيك بيلباو','PSV Eindhoven':'آيندهوفن','AEK Athens':'أيك أثينا','Racing Santander':'راسينغ سانتاندير','Atletico Madrid':'أتلتيكو مدريد','Talavera':'تالافيرا','Osasuna':'أوساسونا','Getafe':'خيتافي','Deportivo La Coruña':'ديبورتيفو لا كورونيا','Barcelona':'برشلونة','Atlético Madrid':'أتلتيكو مدريد','Sevilla':'إشبيلية','Valencia':'فالنسيا','Villarreal':'فياريال','Real Betis':'ريال بيتيس','Real Sociedad':'ريال سوسيداد','Athletic Bilbao':'أتلتيك بيلباو','Celta Vigo':'سيلتا فيغو','Girona':'جيرونا','Mallorca':'مايوركا','Rayo Vallecano':'رايو فاييكانو','Espanyol':'إسبانيول','Alavés':'ألافيس','Elche':'إلتشي','Levante':'ليفانتي','Real Oviedo':'ريال أوفييدو','Bayern Munich':'بايرن ميونخ','Manchester City':'مانشستر سيتي','Liverpool':'ليفربول','Arsenal':'أرسنال','Juventus':'يوفنتوس','Inter':'إنتر ميلان','AC Milan':'ميلان','Paris SG':'باريس سان جيرمان','Paris Saint-Germain':'باريس سان جيرمان','Borussia Dortmund':'بوروسيا دورتموند','Chelsea':'تشلسي','Napoli':'نابولي','Atalanta':'أتالانتا','Benfica':'بنفيكا','Porto':'بورتو','LASK':'لاسك','Shakhtar Donetsk':'شاختار دونيتسك'};
 // يضع المباراة التي يرجعها الخادم أولًا، وما بعدها من الملف المحلي (الملف المحلي احتياط عند انقطاع النت)
 function mergeApi(e){
   const utc=String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),t=Date.parse(utc);if(isNaN(t))return;
@@ -455,7 +469,7 @@ function fetchNext(){
     if(e&&e.strTimestamp&&/real madrid/i.test(e.strEvent||'')){try{localStorage.setItem('tv.fx.api',JSON.stringify(e))}catch(x){}mergeApi(e)}}).catch(()=>{})}
 getJSON('tv-assets/fixtures.json').then(L=>{FXLOCAL=L;FX=L;renderMatch();setInterval(renderMatch,1000);
   try{const c=JSON.parse(localStorage.getItem('tv.fx.api'));if(c&&Date.parse(String(c.strTimestamp).replace(' ','T')+'Z')>nowMs()-3*36e5)mergeApi(c)}catch(e){}
-  fetchNext();fetchLast();setInterval(()=>{fetchNext();fetchLast()},3*36e5)}).catch(()=>{});
+  fetchNext();fetchLast();setInterval(fetchNext,3*36e5);setInterval(fetchLast,15*6e4)}).catch(()=>{});
 // ===== صوت نقرة خفيف =====
 let AC;
 function click(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(900,t+.04);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.07)}catch(e){}}
