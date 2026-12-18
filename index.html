@@ -411,13 +411,13 @@ let LAST=null,curView='next',swapT=0;
 function bhDate(utcStr){const b=new Date(Date.parse(utcStr)+3*36e5);return{b,hm:String(b.getUTCHours()).padStart(2,'0')+':'+String(b.getUTCMinutes()).padStart(2,'0'),d:AR_DAYS[b.getUTCDay()]+' '+b.getUTCDate()+' '+AR_MON[b.getUTCMonth()]}}
 function paintNext(f,left){
   const x=bhDate(f.utc);
-  mt.textContent=f.venue==='home'?'ريال مدريد ضد '+f.opp:f.opp+' ضد ريال مدريد';
+  const op=tmName(f.opp);mt.textContent=f.venue==='home'?'ريال مدريد ضد '+op:op+' ضد ريال مدريد';
   mc.textContent=f.comp+' · '+x.d;mtm.textContent=x.hm;
   if(left>0){const t=Math.floor(left/1000),H=Math.floor(t/3600),M=Math.floor(t%3600/60);mcd.textContent=H>=24?dayWord(Math.floor(H/24)):'بعد '+String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
   else mcd.textContent='جارية الآن'}
 function paintLast(){
   const L=LAST,x=bhDate(L.utc);
-  mt.textContent=L.home?'ريال مدريد '+L.rm+' – '+L.op+' '+L.opp:L.opp+' '+L.op+' – '+L.rm+' ريال مدريد';
+  const op=tmName(L.opp);mt.textContent=L.home?'ريال مدريد '+L.rm+' – '+L.op+' '+op:op+' '+L.op+' – '+L.rm+' ريال مدريد';
   mc.textContent='آخر نتيجة · '+L.comp+' · '+x.d;
   mtm.textContent=L.rm+' - '+L.op;mcd.textContent=''}
 function renderMatch(){
@@ -436,12 +436,12 @@ function takeLast(L){if(!L||isNaN(Date.parse(L.utc))||isNaN(L.rm)||isNaN(L.op))r
 function setLast(e){
   const hs=e.intHomeScore,as=e.intAwayScore;if(hs==null||as==null||hs===''||as==='')return;
   const home=/real madrid/i.test(e.strHomeTeam),o=home?e.strAwayTeam:e.strHomeTeam;
-  takeLast({utc:String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),home,opp:TM[o]||o,rm:+(home?hs:as),op:+(home?as:hs),comp:LG[e.strLeague]||e.strLeague})}
+  takeLast({utc:String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),home,opp:tmName(o),rm:+(home?hs:as),op:+(home?as:hs),comp:LG[e.strLeague]||e.strLeague})}
 // المصدر الأساسي ESPN (بدون مفتاح، فيه مباريات الفريق برّا وداخل وكل البطولات). TheSportsDB المجاني يعطي مباريات الأرض بس، فصار احتياط
 function setLastEspn(ev){const c=ev.competitions&&ev.competitions[0];if(!c||!c.status||!c.status.type||!c.status.type.completed)return false;
   const cs=c.competitors||[],rm=cs.find(x=>x.team&&/real madrid/i.test(x.team.displayName||'')),op=cs.find(x=>x!==rm);if(!rm||!op)return false;
   const sc=x=>{const v=x.score;return +(v!=null&&typeof v==='object'?(v.displayValue!=null?v.displayValue:v.value):v)},n=op.team.displayName,lg=(ev.league&&ev.league.name)||'';
-  return takeLast({utc:ev.date,home:rm.homeAway==='home',opp:TM[n]||n,rm:sc(rm),op:sc(op),comp:LG[lg]||lg})||true}
+  return takeLast({utc:ev.date,home:rm.homeAway==='home',opp:tmName(n),rm:sc(rm),op:sc(op),comp:LG[lg]||lg})||true}
 const ESPN='https://site.api.espn.com/apis/site/v2/sports/soccer/',ESPN_LG=['all','esp.copa_del_rey','esp.super_cup'];
 function fetchLastTSDB(){
   fetch('https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=133738').then(r=>r.json()).then(j=>{
@@ -456,12 +456,19 @@ try{takeLast(JSON.parse(localStorage.getItem('tv.fx.last2')))}catch(e){}
 let FXLOCAL=[];
 const LG={'Spanish La Liga':'الدوري الإسباني','La Liga':'الدوري الإسباني','Spanish LALIGA':'الدوري الإسباني','Spanish Copa del Rey':'كأس الملك','Spanish Supercopa':'كأس السوبر الإسباني','UEFA Champions League':'دوري أبطال أوروبا','Copa del Rey':'كأس الملك','Supercopa de España':'كأس السوبر الإسباني','Spanish Super Cup':'كأس السوبر الإسباني','FIFA Club World Cup':'كأس العالم للأندية','FIFA Intercontinental Cup':'كأس الإنتركونتيننتال'};
 const TM={'Real Ávila':'ريال أبيلا','Athletic Club':'أتلتيك بيلباو','PSV Eindhoven':'آيندهوفن','AEK Athens':'أيك أثينا','Racing Santander':'راسينغ سانتاندير','Atletico Madrid':'أتلتيكو مدريد','Talavera':'تالافيرا','Osasuna':'أوساسونا','Getafe':'خيتافي','Deportivo La Coruña':'ديبورتيفو لا كورونيا','Barcelona':'برشلونة','Atlético Madrid':'أتلتيكو مدريد','Sevilla':'إشبيلية','Valencia':'فالنسيا','Villarreal':'فياريال','Real Betis':'ريال بيتيس','Real Sociedad':'ريال سوسيداد','Athletic Bilbao':'أتلتيك بيلباو','Celta Vigo':'سيلتا فيغو','Girona':'جيرونا','Mallorca':'مايوركا','Rayo Vallecano':'رايو فاييكانو','Espanyol':'إسبانيول','Alavés':'ألافيس','Elche':'إلتشي','Levante':'ليفانتي','Real Oviedo':'ريال أوفييدو','Bayern Munich':'بايرن ميونخ','Manchester City':'مانشستر سيتي','Liverpool':'ليفربول','Arsenal':'أرسنال','Juventus':'يوفنتوس','Inter':'إنتر ميلان','AC Milan':'ميلان','Paris SG':'باريس سان جيرمان','Paris Saint-Germain':'باريس سان جيرمان','Borussia Dortmund':'بوروسيا دورتموند','Chelsea':'تشلسي','Napoli':'نابولي','Atalanta':'أتالانتا','Benfica':'بنفيكا','Porto':'بورتو','LASK':'لاسك','Shakhtar Donetsk':'شاختار دونيتسك'};
+Object.assign(TM,{"Athletic Bilbao": "أتلتيك بيلباو", "Atletico de Madrid": "أتلتيكو مدريد", "Alaves": "ألافيس", "Deportivo Alaves": "ألافيس", "Real Valladolid": "بلد الوليد", "Valladolid": "بلد الوليد", "Las Palmas": "لاس بالماس", "Leganes": "ليغانيس", "Almeria": "ألميريا", "Granada": "غرناطة", "Cadiz": "قادش", "Sporting Gijon": "سبورتينغ خيخون", "Real Zaragoza": "سرقسطة", "Zaragoza": "سرقسطة", "Malaga": "ملقة", "Albacete": "ألباسيتي", "Racing de Santander": "راسينغ سانتاندير", "Real Betis Balompie": "ريال بيتيس", "Betis": "ريال بيتيس", "Mallorca": "مايوركا", "Espanyol": "إسبانيول", "Celta": "سيلتا فيغو", "Real Avila": "ريال أبيلا", "Avila": "ريال أبيلا", "Deportivo": "ديبورتيفو لا كورونيا", "Deportivo La Coruna": "ديبورتيفو لا كورونيا", "Internazionale": "إنتر ميلان", "Inter Milan": "إنتر ميلان", "Milan": "ميلان", "PSV": "آيندهوفن", "Sporting CP": "سبورتينغ لشبونة", "Club Brugge": "كلوب بروج", "Galatasaray": "غلطة سراي", "Olympiacos": "أولمبياكوس", "Ajax": "أياكس", "Monaco": "موناكو", "Marseille": "مارسيليا", "Bayer Leverkusen": "باير ليفركوزن", "RB Leipzig": "لايبزيغ", "Celtic": "سلتيك", "Tottenham Hotspur": "توتنهام", "Tottenham": "توتنهام", "Newcastle United": "نيوكاسل", "Newcastle": "نيوكاسل", "Eintracht Frankfurt": "آينتراخت فرانكفورت", "Manchester United": "مانشستر يونايتد", "Aston Villa": "أستون فيلا", "Feyenoord": "فينورد", "Red Bull Salzburg": "سالزبورغ", "Salzburg": "سالزبورغ", "Copenhagen": "كوبنهاغن", "Slavia Prague": "سلافيا براغ", "Bodo Glimt": "بودو غليمت", "Qarabag": "قره باغ", "Union St Gilloise": "يونيون سان جيلواز", "Olympique Lyonnais": "ليون", "Lyon": "ليون", "Lille": "ليل", "Fenerbahce": "فنربخشة", "Besiktas": "بشكتاش", "Al Hilal": "الهلال", "Al Ahly": "الأهلي", "Pachuca": "باتشوكا", "Shakhtar": "شاختار دونيتسك", "Talavera": "تالافيرا", "Real Union": "ريال أونيون", "Unionistas": "يونيونيستاس", "Barcelona": "برشلونة"});
+// اسم الفريق بالعربي: المصادر تكتب الأسماء بأشكال مختلفة (Ávila أو Avila، FC، CF...) فنقارن بعد ما نوحّدها
+const tmNorm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(fc|cf|cd|sd|ud|rcd|ca|ac|afc|sc|club|de futbol|balompie)\b/g,' ').replace(/\s+/g,' ').trim();
+const TMN={};Object.keys(TM).forEach(k=>{TMN[tmNorm(k)]=TM[k]});
+function tmName(n){if(!n)return n;if(TM[n])return TM[n];const k=tmNorm(n);if(TMN[k])return TMN[k];
+  for(const t in TMN)if(t&&(k.startsWith(t+' ')||k.endsWith(' '+t)||t.startsWith(k+' ')))return TMN[t];return n}
+
 // يضع المباراة التي يرجعها الخادم أولًا، وما بعدها من الملف المحلي (الملف المحلي احتياط عند انقطاع النت)
 function mergeApi(e){
   const utc=String(e.strTimestamp).replace(' ','T').replace(/Z?$/,'Z'),t=Date.parse(utc);if(isNaN(t))return;
   const home=/real madrid/i.test(e.strHomeTeam),o=home?e.strAwayTeam:e.strHomeTeam,r=+e.intRound;
   const comp=(LG[e.strLeague]||e.strLeague)+(e.strLeague==='Copa del Rey'&&r>=8?' · دور الـ'+r:'');
-  FX=[{utc,opp:TM[o]||o,venue:home?'home':'away',comp},...FXLOCAL.filter(x=>Date.parse(x.utc)>t+3*36e5)];
+  FX=[{utc,opp:tmName(o),venue:home?'home':'away',comp},...FXLOCAL.filter(x=>Date.parse(x.utc)>t+3*36e5)];
   renderMatch()}
 function fetchNext(){
   fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id=133738').then(r=>r.json()).then(j=>{
