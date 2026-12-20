@@ -407,21 +407,24 @@ function matchDay(){const m=document.querySelector('.match');m.classList.toggle(
 let FX=[];
 const AR_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-let LAST=null,curView='next',swapT=0;
+let LAST=null,LIVE=null,curView='next',swapT=0;
+// المباراة تخلص أول ما تطلع نتيجتها النهائية، فنعرض النتيجة ونتحول للمباراة اللي بعدها
+const fxDone=x=>!!LAST&&Math.abs(Date.parse(LAST.utc)-Date.parse(x.utc))<6*36e5;
 function bhDate(utcStr){const b=new Date(Date.parse(utcStr)+3*36e5);return{b,hm:String(b.getUTCHours()).padStart(2,'0')+':'+String(b.getUTCMinutes()).padStart(2,'0'),d:AR_DAYS[b.getUTCDay()]+' '+b.getUTCDate()+' '+AR_MON[b.getUTCMonth()]}}
 function paintNext(f,left){
   const x=bhDate(f.utc);
   const op=tmName(f.opp);mt.textContent=f.venue==='home'?'ريال مدريد ضد '+op:op+' ضد ريال مدريد';
   mc.textContent=f.comp+' · '+x.d;mtm.textContent=x.hm;
   if(left>0){const t=Math.floor(left/1000),H=Math.floor(t/3600),M=Math.floor(t%3600/60);mcd.textContent=H>=24?dayWord(Math.floor(H/24)):'بعد '+String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
-  else mcd.textContent='جارية الآن'}
+  else{const L=LIVE&&Math.abs(Date.parse(LIVE.utc)-Date.parse(f.utc))<6*36e5?LIVE:null;
+    if(L){mtm.textContent=L.rm+' - '+L.op;mcd.textContent='جارية الآن'+(L.clock?' · '+L.clock:'')}else mcd.textContent='جارية الآن'}}
 function paintLast(){
   const L=LAST,x=bhDate(L.utc);
   const op=tmName(L.opp);mt.textContent=L.home?'ريال مدريد '+L.rm+' – '+L.op+' '+op:op+' '+L.op+' – '+L.rm+' ريال مدريد';
   mc.textContent='آخر نتيجة · '+L.comp+' · '+x.d;
   mtm.textContent=L.rm+' - '+L.op;mcd.textContent=''}
 function renderMatch(){
-  const now=nowMs(),f=FX.find(x=>Date.parse(x.utc)+2.2*36e5>now),m=document.querySelector('.match');
+  const now=nowMs(),f=FX.find(x=>Date.parse(x.utc)+2.2*36e5>now&&!fxDone(x)),m=document.querySelector('.match');
   const left=f?Date.parse(f.utc)-now:0,big=!!f&&left<3*36e5;
   // نتيجة آخر مباراة تتناوب مع المباراة القادمة كل 8 ثوانٍ (وقت المباراة القريبة تبقى القادمة فقط)
   const want=(LAST&&f&&!big&&Math.floor(now/8000)%2===1)?'last':'next';
@@ -449,6 +452,9 @@ function fetchLastTSDB(){
 function fetchLast(){
   Promise.all(ESPN_LG.map(l=>fetch(ESPN+l+'/teams/86/schedule').then(r=>r.json()).then(j=>(j&&j.events)||[]).catch(()=>[]))).then(a=>{
     const evs=[].concat(...a).filter(e=>e&&e.date&&Date.parse(e.date)<=nowMs()).sort((x,y)=>Date.parse(y.date)-Date.parse(x.date));
+    const lv=evs.find(e=>{const c=e.competitions&&e.competitions[0];return c&&c.status&&c.status.type&&c.status.type.state==='in'});
+    LIVE=null;if(lv){const c=lv.competitions[0],cs=c.competitors||[],rm=cs.find(x=>x.team&&/real madrid/i.test(x.team.displayName||'')),op=cs.find(x=>x!==rm),sc=x=>{const v=x.score;return +(v!=null&&typeof v==='object'?(v.displayValue!=null?v.displayValue:v.value):v)};
+      if(rm&&op&&!isNaN(sc(rm))&&!isNaN(sc(op)))LIVE={utc:lv.date,rm:sc(rm),op:sc(op),clock:c.status.displayClock||''}}
     for(const e of evs)if(setLastEspn(e))return;
     fetchLastTSDB()})}
 try{const c=JSON.parse(localStorage.getItem('tv.fx.last'));if(c)setLast(c)}catch(e){}
@@ -476,7 +482,10 @@ function fetchNext(){
     if(e&&e.strTimestamp&&/real madrid/i.test(e.strEvent||'')){try{localStorage.setItem('tv.fx.api',JSON.stringify(e))}catch(x){}mergeApi(e)}}).catch(()=>{})}
 getJSON('tv-assets/fixtures.json').then(L=>{FXLOCAL=L;FX=L;renderMatch();setInterval(renderMatch,1000);
   try{const c=JSON.parse(localStorage.getItem('tv.fx.api'));if(c&&Date.parse(String(c.strTimestamp).replace(' ','T')+'Z')>nowMs()-3*36e5)mergeApi(c)}catch(e){}
-  fetchNext();fetchLast();setInterval(fetchNext,3*36e5);setInterval(fetchLast,15*6e4)}).catch(()=>{});
+  fetchNext();fetchLast();setInterval(fetchNext,3*36e5);
+  // النتيجة: كل ربع ساعة عادةً، وكل دقيقتين من بداية المباراة لين تطلع النتيجة النهائية
+  let lastF=Date.now();setInterval(()=>{const now=nowMs(),live=FX.some(x=>{const t=Date.parse(x.utc);return now>=t&&now<t+4*36e5&&!fxDone(x)});
+    if(Date.now()-lastF>=(live?2:15)*6e4){lastF=Date.now();fetchLast()}},3e4)}).catch(()=>{});
 // ===== صوت نقرة خفيف =====
 let AC;
 function click(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(1900,t);o.frequency.exponentialRampToValueAtTime(900,t+.04);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.07)}catch(e){}}
